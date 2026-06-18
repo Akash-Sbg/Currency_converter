@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Meta Tags -->
+  <title>ApexConvert | Premium Currency Converter</title>
+  <meta name="description" content="Convert currencies instantly with real-time accurate exchange rates, custom favorites, search filters, and transaction history. Premium glassmorphism fintech experience.">
+  <meta name="keywords" content="currency converter, exchange rates, foreign exchange, forex, fintech, money converter, USD to EUR">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Main Grid App Container -->
+  <main class="app-container" id="main-app">
+    
+    <!-- Left Column: Main Converter Card -->
+    <section class="glass-card main-converter-card" aria-label="Currency Converter Form">
+      
+      <!-- Top header with branding and dark/light mode toggle -->
+      <header class="converter-header">
+        <div class="logo-section">
+          <h1><i data-lucide="coins"></i> ApexConvert</h1>
+          <p>Real-time premium currency calculator</p>
+        </div>
+        <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle Light/Dark Theme" title="Toggle Theme">
+          <i data-lucide="moon" class="moon-icon"></i>
+          <i data-lucide="sun" class="sun-icon"></i>
+        </button>
+      </header>
+
+      <!-- Conversion Form -->
+      <form id="converter-form" class="converter-form" onsubmit="event.preventDefault();">
+        
+        <!-- Form Group: Amount -->
+        <div class="form-group">
+          <label for="amount-input" class="form-label">Amount</label>
+          <div class="input-container">
+            <span class="currency-symbol-indicator" id="currency-symbol-indicator">$</span>
+            <input 
+              type="number" 
+              id="amount-input" 
+              class="amount-input" 
+              value="1000" 
+              min="0.01" 
+              step="any"
+              required 
+              placeholder="Enter amount..."
+              aria-label="Amount to convert"
+            >
+          </div>
+        </div>
+
+        <!-- Form Group: Source & Target Currencies -->
+        <div class="currencies-grid">
+          
+          <!-- From Dropdown -->
+          <div class="form-group">
+            <label class="form-label">From</label>
+            <div class="custom-select-container" id="from-select-container">
+              <button type="button" class="custom-select-trigger" id="from-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Source Currency dropdown. Current selection USD">
+                <span class="selected-flag-container">
+                  <img src="https://flagcdn.com/w40/us.png" alt="United States" class="selected-flag-img" id="from-selected-flag">
+                </span>
+                <span class="selected-code" id="from-selected-code">USD</span>
+                <i data-lucide="chevron-down" class="dropdown-chevron"></i>
+              </button>
+              
+              <!-- Absolute Custom Dropdown Menu -->
+              <div class="custom-select-dropdown" id="from-dropdown-menu" role="listbox">
+                <div class="search-box-container">
+                  <i data-lucide="search" class="search-icon"></i>
+                  <input type="text" class="dropdown-search-input" id="from-search-input" placeholder="Search currency..." autocomplete="off">
+                </div>
+                <ul class="dropdown-options-list" id="from-options-list" tabindex="-1">
+                  <!-- JS Dynamic Render -->
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Swap Currencies Button -->
+          <div class="swap-btn-container">
+            <button type="button" id="swap-currencies-btn" class="swap-btn" aria-label="Swap source and target currencies" title="Swap Currencies">
+              <i data-lucide="arrow-left-right"></i>
+            </button>
+          </div>
+
+          <!-- To Dropdown -->
+          <div class="form-group">
+            <label class="form-label">To</label>
+            <div class="custom-select-container" id="to-select-container">
+              <button type="button" class="custom-select-trigger" id="to-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Target Currency dropdown. Current selection EUR">
+                <span class="selected-flag-container">
+                  <img src="https://flagcdn.com/w40/eu.png" alt="Euro" class="selected-flag-img" id="to-selected-flag">
+                </span>
+                <span class="selected-code" id="to-selected-code">EUR</span>
+                <i data-lucide="chevron-down" class="dropdown-chevron"></i>
+              </button>
+              
+              <!-- Absolute Custom Dropdown Menu -->
+              <div class="custom-select-dropdown" id="to-dropdown-menu" role="listbox">
+                <div class="search-box-container">
+                  <i data-lucide="search" class="search-icon"></i>
+                  <input type="text" class="dropdown-search-input" id="to-search-input" placeholder="Search currency..." autocomplete="off">
+                </div>
+                <ul class="dropdown-options-list" id="to-options-list" tabindex="-1">
+                  <!-- JS Dynamic Render -->
+                </ul>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Submit Convert Button -->
+        <button type="submit" id="convert-btn" class="convert-btn">
+          <i data-lucide="arrow-right-left"></i> Convert Rates
+        </button>
+
+      </form>
+
+      <!-- Conversion Results Display Card -->
+      <div id="result-display-section" class="result-section" aria-live="polite">
+        
+        <!-- Loading overlay -->
+        <div class="spinner-container" id="loading-spinner">
+          <div class="spinner" role="status" aria-label="Loading latest rates"></div>
+        </div>
+
+        <div class="result-header">
+          <span>Converted Value</span>
+          <button id="copy-result-btn" class="copy-result-btn" title="Copy converted amount to clipboard">
+            <i data-lucide="copy"></i> Copy
+          </button>
+        </div>
+
+        <div class="result-amount-display">
+          <div class="exchange-equation" id="result-equation">1,000.00 USD =</div>
+          <div class="converted-result" id="result-output-container">
+            <span id="result-value">920.50</span>
+            <span class="converted-currency-code" id="result-target-code">EUR</span>
+          </div>
+        </div>
+
+        <div class="rate-details">
+          <div id="exchange-rate-text">1 USD = 0.9205 EUR</div>
+          <div id="last-updated-text">Last Updated: Jun 03, 2026, 17:16 UTC</div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Right Column: Recent Conversions History -->
+    <aside class="glass-card history-section" aria-label="Recent Conversions Panel">
+      
+      <div class="history-header">
+        <h2><i data-lucide="history"></i> Activity</h2>
+        <button id="clear-history-btn" class="clear-history-btn" aria-label="Clear all conversion history">
+          <i data-lucide="trash-2"></i> Clear
+        </button>
+      </div>
+
+      <!-- History List Container -->
+      <div class="history-list" id="history-list" role="log">
+        <!-- JS Dynamic Render -->
+        <div class="history-empty-state" id="history-empty-state">
+          <i data-lucide="clock-arrow-up"></i>
+          <p>No recent conversions</p>
+          <p style="font-size: 0.75rem; margin-top: 0.25rem;">Perform conversions to save them here.</p>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- Dynamic Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="assertive"></div>
+
+  <!-- Footer Branding -->
+  <footer class="app-footer">
+    <p>Rates are informational and sourced from <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>.</p>
+    <p style="font-size: 0.75rem; margin-top: 0.25rem;">&copy; 2026 ApexConvert. Built with Vanilla JS.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>
